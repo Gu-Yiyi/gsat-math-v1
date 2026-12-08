@@ -50,7 +50,7 @@ main{padding-top:1rem;padding-bottom:6rem}
 .qbar{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom)}
 .qbar-in{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.5rem;padding-bottom:.5rem}
 /* generic */
-.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:1rem}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:1rem;min-width:0;max-width:100%}
 .card-sm{padding:.75rem}
 .card-accent2{border:2px solid var(--accent);border-radius:var(--radius);background:var(--surface);padding:1.25rem}
 .trapbox{border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:var(--radius);background:color-mix(in srgb,var(--accent) 5%,transparent);padding:1rem}
@@ -82,19 +82,22 @@ main{padding-top:1rem;padding-bottom:6rem}
 .flex{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .flex-nw{display:flex;align-items:center;gap:.5rem}
 .grow{flex:1}
-.grid2{display:grid;gap:.75rem}
-@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
-.grid4{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-@media(min-width:640px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+@media(min-width:640px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2>*{min-width:0}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media(min-width:640px){.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid4>*{min-width:0}
 .stack2{display:flex;flex-direction:column;gap:.5rem}
 .stack3{display:flex;flex-direction:column;gap:.75rem}
 .center{text-align:center}
 /* form controls */
-.sel{border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:.5rem;font-size:.875rem;color:var(--text)}
-.inp{border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:.5rem .75rem;font-size:.875rem;color:var(--text)}
+.sel{border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:.5rem;font-size:.875rem;color:var(--text);max-width:100%;min-width:0}
+.inp{border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:.5rem .75rem;font-size:.875rem;color:var(--text);max-width:100%;min-width:0}
 .fld{display:flex;flex-direction:column;gap:.25rem;font-size:.75rem;color:var(--dim)}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-@media(min-width:640px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+@media(min-width:640px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fgrid>*{min-width:0}
 input[type="checkbox"].cb{width:1.25rem;height:1.25rem;min-height:0}
 input[type="range"]{accent-color:var(--accent)}
 /* question rows */
@@ -116,7 +119,7 @@ input[type="range"]{accent-color:var(--accent)}
 .bar>i{display:block;height:100%;border-radius:999px;background:var(--accent)}
 .bar>i.teal{background:var(--accent2)}
 /* tables */
-.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
 table.tbl{width:100%;border-collapse:collapse;background:var(--surface);font-size:.875rem}
 table.tbl th,table.tbl td{padding:.5rem .75rem;text-align:left}
 table.tbl thead tr{background:var(--alt)}
@@ -129,14 +132,31 @@ table.tbl tbody tr{border-top:1px solid var(--border)}
 .dialog{width:100%;max-width:32rem;border-radius:1rem 1rem 0 0;background:var(--bg);padding:1.25rem}
 @media(min-width:640px){.dialog{border-radius:1rem}}
 /* math text */
-.mtext{overflow-wrap:break-word}
+.mtext{overflow-wrap:break-word;max-width:100%;min-width:0}
+.mblock{max-width:100%;min-width:0}
 .mblock p+p{margin-top:.5rem}
-.formula-big{overflow-x:auto;padding:.25rem 0;text-align:center}
+.mblock p:has(.katex),p:has(>.katex){overflow-x:auto;overflow-y:hidden;padding:.2rem .125rem .35rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.opt .mtext,p.flex>.mtext{overflow-x:auto;overflow-y:hidden;padding:.15rem .125rem .3rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:.35rem .25rem .5rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.formula-big{display:flex;justify-content:safe center;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:.4rem .35rem .55rem;text-align:center;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.formula-big>*{flex:0 0 auto}
+.fcard{min-width:0;max-width:100%}
+.mathline{max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:.15rem .125rem .3rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){
+  .formula-grid{grid-template-columns:minmax(0,1fr)}
+  .fcard-head{flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:.35rem}
+  .fcard .formula-big{width:100%}
+  .formula-big{font-size:.92em;padding:.4rem .3rem .55rem}
+  .katex-display{font-size:.92em}
+  .flashcard{padding:1.25rem 1rem}
+}
 .notice{border-radius:6px;background:color-mix(in srgb,var(--accent2) 10%,transparent);padding:.5rem .75rem;font-size:.875rem;font-weight:700;color:var(--accent2)}
 .err{font-size:.875rem;color:var(--accent)}
 .empty{border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface);padding:2rem 1rem;text-align:center;font-size:.875rem;color:var(--dim)}
 mark{background:#fcd34d;border-radius:3px;padding:0 2px;color:#000}
-.flashcard{display:flex;min-height:14rem;width:100%;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--accent2);border-radius:var(--radius);background:var(--surface);padding:1.5rem;text-align:center;color:var(--text)}
+.flashcard{display:flex;min-height:14rem;width:100%;max-width:100%;min-width:0;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--accent2);border-radius:var(--radius);background:var(--surface);padding:1.5rem;text-align:center;color:var(--text)}
+.flashcard>*{max-width:100%;min-width:0}
+.flashcard .formula-big{align-self:stretch;width:100%}
 .numdot{height:2.25rem;width:2.25rem;border-radius:999px;font-size:.875rem;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:0}
 .numdot.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
 .numdot.done{background:var(--accent2);color:#fff;border-color:var(--accent2)}
@@ -149,6 +169,7 @@ mark{background:#fcd34d;border-radius:3px;padding:0 2px;color:#000}
 @media(min-width:640px){.print-sheet{padding:2rem}}
 .print-sheet .muted{color:#525252}
 @media print{
+  .formula-big,.mblock p:has(.katex),.katex-display{overflow:visible}
   .no-print{display:none!important}
   body{background:#fff!important}
   main{padding:0}
@@ -417,13 +438,13 @@ function formulaCardHTML(f, withState) {
   var kp = KPBY[f.kp] || { name: f.kp, chapter: "" };
   var qc = QUESTIONS.filter(function (q) { return q.kp === f.kp; }).length;
   var st = store.flashcards[f.id] || null;
-  var h = '<div class="card card-sm"><div class="flex" style="align-items:flex-start;justify-content:space-between">' +
+  var h = '<div class="card card-sm fcard"><div class="flex fcard-head" style="align-items:flex-start;justify-content:space-between">' +
     '<div><p class="small bold">' + esc(f.name) + '</p><p class="xs dim">' + esc(chName(kp.chapter)) + " · " + esc(kp.name) + "</p></div>" +
     chip(f.kind === "exam" ? "考場參考公式" : "必背公式", f.kind === "exam" ? "teal" : "accent") + "</div>" +
     '<div class="formula-big">' + mathText("$" + f.latex + "$") + "</div>" +
     (f.condition ? '<p class="xs dim mt1">適用條件：' + mathText(f.condition) + "</p>" : "") +
     (f.tip ? '<p class="xs mt1" style="color:var(--accent2)">記憶要點：' + esc(f.tip) + "</p>" : "") +
-    '<div class="flex mt2"><button type="button" class="btn btn-outline btn-sm" data-go-kp="' + f.kp + '">看知識點與 ' + qc + " 道歷屆題</button>";
+    '<div class="flex mt2 fcard-actions"><button type="button" class="btn btn-outline btn-sm" data-go-kp="' + f.kp + '">看知識點與 ' + qc + " 道歷屆題</button>";
   if (withState) {
     h += '<button type="button" class="btn btn-sm ' + (st === "known" ? "btn-teal" : "btn-outline") + '" data-fstate="' + f.id + ':known">已熟</button>' +
       '<button type="button" class="btn btn-sm ' + (st === "unknown" ? "btn-accent" : "btn-outline") + '" data-fstate="' + f.id + ':unknown">未熟</button>';
@@ -431,7 +452,7 @@ function formulaCardHTML(f, withState) {
   return h + "</div></div>";
 }
 function formulaMini(f) {
-  return '<div class="card card-sm" style="background:var(--bg)"><div class="flex" style="justify-content:space-between"><p class="small bold">' + esc(f.name) + "</p>" +
+  return '<div class="card card-sm fcard" style="background:var(--bg)"><div class="flex fcard-head" style="justify-content:space-between"><p class="small bold">' + esc(f.name) + "</p>" +
     chip(f.kind === "exam" ? "考場參考" : "必背", f.kind === "exam" ? "teal" : "accent") + '</div><div class="formula-big">' + mathText("$" + f.latex + "$") + "</div>" +
     (f.condition ? '<p class="xs dim">適用條件：' + mathText(f.condition) + "</p>" : "") +
     (f.tip ? '<p class="xs" style="color:var(--accent2)">記憶要點：' + esc(f.tip) + "</p>" : "") + "</div>";
@@ -442,7 +463,7 @@ function formulaSheetHTML(kpId) {
   var cards = fs.length === 0
     ? '<p class="mt3 small dim">這個知識點沒有專屬公式卡，請看上方觀念整理。</p>'
     : '<div class="stack3 mt3">' + fs.map(function (f) {
-        return '<div class="card card-sm"><div class="flex" style="justify-content:space-between"><p class="small bold">' + esc(f.name) + "</p>" +
+        return '<div class="card card-sm fcard"><div class="flex fcard-head" style="justify-content:space-between"><p class="small bold">' + esc(f.name) + "</p>" +
           chip(f.kind === "exam" ? "考場參考" : "必背", f.kind === "exam" ? "teal" : "accent") + '</div><div class="formula-big">' + mathText("$" + f.latex + "$") + "</div>" +
           (f.tip ? '<p class="xs" style="color:var(--accent2)">記憶要點：' + esc(f.tip) + "</p>" : "") + "</div>";
       }).join("") + "</div>";
@@ -486,10 +507,66 @@ function replace(route) {
   render(true);
 }
 function back() {
-  if (stack.length > 1) { stack.pop(); render(false); }
+  if (stack.length > 1) { stack.pop(); render("back"); }
 }
-function render(isPush) {
+/* scroll preservation: in-page updates keep position (anchored to the operated
+   control when possible); only navigation to a new page/tab goes to the top,
+   and back restores the position the page was left at. */
+var lastAnchor = null;
+function anchorSelector(attrs) {
+  return attrs.map(function (a) {
+    return "[" + a[0] + '="' + String(a[1]).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"]';
+  }).join("");
+}
+function captureAnchor(el) {
+  if (!el || !el.closest) return null;
+  var app = document.getElementById("app");
+  var t = el.closest("button,select,input,textarea,a");
+  if (!t || !app || !app.contains(t)) return null;
+  var attrs = [];
+  if (t.id) attrs.push(["id", t.id]);
+  Array.prototype.forEach.call(t.attributes, function (a) {
+    if (a.name.indexOf("data-") === 0) attrs.push([a.name, a.value]);
+  });
+  if (!attrs.length && t.getAttribute("aria-label")) attrs.push(["aria-label", t.getAttribute("aria-label")]);
+  if (!attrs.length) return null;
+  var matches = app.querySelectorAll(anchorSelector(attrs));
+  var idx = Array.prototype.indexOf.call(matches, t);
+  return { attrs: attrs, index: idx < 0 ? 0 : idx, top: t.getBoundingClientRect().top, y: window.scrollY, time: Date.now(), tag: t.tagName };
+}
+document.addEventListener("pointerdown", function (e) {
+  var a = captureAnchor(e.target);
+  if (a) lastAnchor = a;
+}, true);
+window.addEventListener("scroll", function () {
+  var top = stack[stack.length - 1];
+  if (top) top.scrollY = window.scrollY;
+}, { passive: true });
+function maxScrollY() {
+  return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+}
+function restoreScroll(mode, keepY, anchor) {
+  var target;
+  if (mode === true) target = 0;
+  else if (mode === "back") target = stack[stack.length - 1].scrollY || 0;
+  else {
+    target = keepY;
+    if (anchor) {
+      var app = document.getElementById("app");
+      var matches = app ? app.querySelectorAll(anchorSelector(anchor.attrs)) : [];
+      var el = matches[Math.min(anchor.index, matches.length - 1)];
+      if (el) target = el.getBoundingClientRect().top + window.scrollY - anchor.top;
+    }
+  }
+  target = Math.max(0, Math.min(target, maxScrollY()));
+  if (Math.abs(window.scrollY - target) > 0.5) window.scrollTo(0, target);
+  var top = stack[stack.length - 1];
+  if (top) top.scrollY = target;
+}
+function render(mode) {
   var route = currentRoute();
+  var keepY = window.scrollY;
+  var anchor = mode === false ? (captureAnchor(document.activeElement) || (lastAnchor && Date.now() - lastAnchor.time < 2000 ? lastAnchor : null)) : null;
   stopMockTimer();
   document.getElementById("pagetitle").textContent = TITLES[route.name] || "";
   document.getElementById("backslot").innerHTML = stack.length > 1
@@ -512,8 +589,13 @@ function render(isPush) {
   var app = document.getElementById("app");
   app.innerHTML = VIEWS[route.name] ? VIEWS[route.name](route) : "";
   bindView(route);
-  var target = isPush ? 0 : (stack[stack.length - 1].scrollY || 0);
-  requestAnimationFrame(function () { window.scrollTo(0, target); });
+  restoreScroll(mode, keepY, anchor);
+  requestAnimationFrame(function () { restoreScroll(mode, keepY, anchor); });
+  if (anchor && anchor.tag === "SELECT") {
+    /* native picker dismissal can scroll after the change render; restore again */
+    setTimeout(function () { restoreScroll(false, keepY, anchor); }, 150);
+  }
+  lastAnchor = null;
 }
 /* global click delegation for common nav buttons */
 document.addEventListener("click", function (e) {
@@ -638,7 +720,7 @@ function reviewCardHTML(det, o) {
       mathBlock(q.solution, "mt1") ;
     h = h.replace(/class="mblock mt1"/, 'class="mblock mt1" style="font-size:15px;line-height:1.7"');
     if (det.formulas.length) {
-      h += '<h4 class="font-display bold mt4" style="font-size:1rem">對應公式卡</h4><div class="grid2 mt2">' +
+      h += '<h4 class="font-display bold mt4" style="font-size:1rem">對應公式卡</h4><div class="grid2 formula-grid mt2">' +
         det.formulas.map(formulaMini).join("") + "</div>";
     }
     h += '<button type="button" class="btn btn-teal mt3" data-go-kp="' + det.kp.id + '">前往知識點頁：' + esc(det.kp.name) + " ›</button>";
@@ -831,7 +913,7 @@ binders.practice = function () {
   if (kw) kw.addEventListener("input", function () {
     practiceFilters.keyword = kw.value;
     clearTimeout(kw._t);
-    kw._t = setTimeout(function () { var pos = kw.selectionStart; render(false); var n = document.querySelector("[data-pf-keyword]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 350);
+    kw._t = setTimeout(function () { var pos = kw.selectionStart; render(false); var n = document.querySelector("[data-pf-keyword]"); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(pos, pos); } }, 350);
   });
   var cl = document.querySelector("[data-pf-clear]");
   if (cl) cl.addEventListener("click", function () { practiceFilters = { keyword: "" }; render(false); });
@@ -901,7 +983,9 @@ binders.question = function (route) {
       var kind = b.getAttribute("data-qmark");
       var active = !!getMark(q.id, kind);
       setMark(q.id, kind, active ? { remove: true } : { cause: kind !== "fav" ? qState.cause : undefined });
-      render(false);
+      b.classList.toggle("btn-accent", !active);
+      b.classList.toggle("btn-outline", active);
+      b.setAttribute("aria-pressed", String(!active));
     });
   });
   var prev = document.getElementById("q-prev"), next = document.getElementById("q-next");
@@ -989,7 +1073,7 @@ VIEWS.chapter = function (route) {
       return '<button type="button" class="qrow" data-go-kp="' + k.id + '"><span class="mid"><span class="bold" style="display:block">' + esc(k.name) + '</span><span class="xs dim clamp1" style="display:block;margin-top:.125rem">' + esc(k.summary) + "</span></span>" +
         chip("歷屆 " + s.count + " 題 · " + s.score + " 分", "teal") + '<span class="dim" aria-hidden="true">›</span></button>';
     }).join("") + "</div>" +
-    sect("本章公式（" + fms.length + "）") + '<div class="grid2">' +
+    sect("本章公式（" + fms.length + "）") + '<div class="grid2 formula-grid">' +
     fms.map(function (f) { return formulaCardHTML(f, false); }).join("") + "</div>" +
     sect("本章歷屆題（" + qs.length + "）") + '<div class="stack2">' +
     qs.map(function (q) { return questionRow(qSummary(q)); }).join("") + "</div>";
@@ -1007,7 +1091,7 @@ VIEWS.kp = function (route) {
     '<div class="mt1">' + chip(SUBJECT_LABEL[k.subjects] || k.subjects, k.subjects === "AB" ? "teal" : "accent") + "</div>" +
     sect("觀念整理") + '<div class="card">' + mathBlock(k.summary, "bodytext") + "</div>";
   if (k.traps) h += sect("常見陷阱") + '<div class="trapbox">' + mathBlock(k.traps, "bodytext") + "</div>";
-  h += sect("公式卡（" + fms.length + "）") + '<div class="grid2">' + fms.map(function (f) { return formulaCardHTML(f, false); }).join("") + "</div>" +
+  h += sect("公式卡（" + fms.length + "）") + '<div class="grid2 formula-grid">' + fms.map(function (f) { return formulaCardHTML(f, false); }).join("") + "</div>" +
     sect("歷屆試題（" + primary.length + "）", "雙向連結：這些歷屆題的主要知識點就是本頁") + '<div class="stack2">' +
     (primary.length ? primary.map(function (q) { return questionRow(qSummary(q)); }).join("") : emptyState("111–115 年沒有以本知識點為主要考點的題目。")) + "</div>";
   if (secondary.length) {
@@ -1069,7 +1153,7 @@ VIEWS.formulas = function () {
         (!f.flipped
           ? '<span class="font-display bold" style="font-size:1.25rem">' + esc(cur.name) + '</span><span class="small dim mt2">' + esc(chName(ckp.chapter)) + " · " + esc(ckp.name) + '</span><span class="small mt6" style="color:var(--accent)">點一下翻卡看公式</span>'
           : '<span class="formula-big">' + mathText("$" + cur.latex + "$") + "</span>" +
-            (cur.condition ? '<span class="small dim mt3">適用條件：' + mathText(cur.condition) + "</span>" : "") +
+            (cur.condition ? '<span class="small dim mt3 mathline">適用條件：' + mathText(cur.condition) + "</span>" : "") +
             (cur.tip ? '<span class="small mt1" style="color:var(--accent2)">記憶要點：' + esc(cur.tip) + "</span>" : "")) +
         '</button><div class="flex mt3" style="justify-content:center">' +
         '<button type="button" class="btn btn-outline" data-fo-prev>上一張</button>' +
@@ -1090,7 +1174,7 @@ VIEWS.formulas = function () {
   } else {
     h += sect((f.mastery === "unknown" ? "只列不熟" : f.mastery === "known" ? "已熟" : f.mastery === "unmarked" ? "未練習" : "全部公式") + "（" + all.length + "）",
       "考場參考公式是學測各科試卷卷首附印的公式；其餘為必背公式");
-    h += '<div class="grid2">' + all.map(function (x) { return formulaCardHTML(x, true); }).join("") + "</div>";
+    h += '<div class="grid2 formula-grid">' + all.map(function (x) { return formulaCardHTML(x, true); }).join("") + "</div>";
   }
   return h;
 };
@@ -1099,7 +1183,7 @@ binders.formulas = function () {
   if (kw) kw.addEventListener("input", function () {
     formulaState.keyword = kw.value;
     clearTimeout(kw._t);
-    kw._t = setTimeout(function () { var pos = kw.selectionStart; render(false); var n = document.querySelector("[data-fo-keyword]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 350);
+    kw._t = setTimeout(function () { var pos = kw.selectionStart; render(false); var n = document.querySelector("[data-fo-keyword]"); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(pos, pos); } }, 350);
   });
   var ch = document.querySelector("[data-fo-chapter]");
   if (ch) ch.addEventListener("change", function () { formulaState.chapterId = ch.value; render(false); });
@@ -1308,6 +1392,7 @@ function mockAnsweredCount() {
 function renderMockRun() {
   var box = document.getElementById("mockrun");
   if (!box || !mockRun) return;
+  var keepY = window.scrollY;
   var route = mockRun.route, qs = mockRun.questions, cur = qs[mockRun.idx];
   if (!cur) { box.innerHTML = emptyState("載入試卷失敗。"); return; }
   var sl = mockRun.secondsLeft, mm = Math.floor(sl / 60), ss = sl % 60;
@@ -1331,8 +1416,8 @@ function renderMockRun() {
   }).join("") + "</div>";
   h += '<button type="button" class="btn btn-outline mt3" data-mr-formulas aria-expanded="' + mockRun.showFormulas + '">' + (mockRun.showFormulas ? "收起" : "查看") + "考場參考公式（" + examFs.length + " 條）</button>";
   if (mockRun.showFormulas) {
-    h += '<div class="grid2 mt2">' + examFs.map(function (f) {
-      return '<div class="card card-sm"><p class="small bold">' + esc(f.name) + '</p><div class="formula-big">' + mathText("$" + f.latex + "$") + "</div></div>";
+    h += '<div class="grid2 formula-grid mt2">' + examFs.map(function (f) {
+      return '<div class="card card-sm fcard"><p class="small bold">' + esc(f.name) + '</p><div class="formula-big">' + mathText("$" + f.latex + "$") + "</div></div>";
     }).join("") + "</div>";
   }
   var given = mockRun.answers[cur.id];
@@ -1346,6 +1431,8 @@ function renderMockRun() {
     '<button type="button" class="btn btn-outline" data-mr-next' + (mockRun.idx >= qs.length - 1 ? " disabled" : "") + ">下一題</button></div></div>";
   box.innerHTML = h.replace('class="mblock mt3 mr-stem"', 'class="mblock mt3 mr-stem" style="font-size:17px;line-height:1.7;font-family:var(--font-serif)"');
   wireMockRun();
+  restoreScroll(false, keepY, null);
+  requestAnimationFrame(function () { restoreScroll(false, keepY, null); });
 }
 function wireMockRun() {
   var cur = mockRun.questions[mockRun.idx];
@@ -1827,7 +1914,7 @@ binders.lab = function () {
       else s[k] = v;
       render(false);
       var n = document.querySelector('[data-lab="' + k + '"]');
-      if (n) { n.focus(); }
+      if (n) { n.focus({ preventScroll: true }); }
     });
   });
   document.querySelectorAll("[data-lab-tf]").forEach(function (b) {
@@ -1895,7 +1982,7 @@ binders.search = function () {
     searchState.kw = inp.value.trim();
     render(false);
     var n = document.querySelector("[data-search-input]");
-    if (n) n.focus();
+    if (n) n.focus({ preventScroll: true });
   });
 };
 

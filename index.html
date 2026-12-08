@@ -421,7 +421,7 @@ function formulaCardHTML(f, withState) {
     '<div><p class="small bold">' + esc(f.name) + '</p><p class="xs dim">' + esc(chName(kp.chapter)) + " · " + esc(kp.name) + "</p></div>" +
     chip(f.kind === "exam" ? "考場參考公式" : "必背公式", f.kind === "exam" ? "teal" : "accent") + "</div>" +
     '<div class="formula-big">' + mathText("$" + f.latex + "$") + "</div>" +
-    (f.condition ? '<p class="xs dim mt1">適用條件：' + esc(f.condition) + "</p>" : "") +
+    (f.condition ? '<p class="xs dim mt1">適用條件：' + mathText(f.condition) + "</p>" : "") +
     (f.tip ? '<p class="xs mt1" style="color:var(--accent2)">記憶要點：' + esc(f.tip) + "</p>" : "") +
     '<div class="flex mt2"><button type="button" class="btn btn-outline btn-sm" data-go-kp="' + f.kp + '">看知識點與 ' + qc + " 道歷屆題</button>";
   if (withState) {
@@ -433,7 +433,7 @@ function formulaCardHTML(f, withState) {
 function formulaMini(f) {
   return '<div class="card card-sm" style="background:var(--bg)"><div class="flex" style="justify-content:space-between"><p class="small bold">' + esc(f.name) + "</p>" +
     chip(f.kind === "exam" ? "考場參考" : "必背", f.kind === "exam" ? "teal" : "accent") + '</div><div class="formula-big">' + mathText("$" + f.latex + "$") + "</div>" +
-    (f.condition ? '<p class="xs dim">適用條件：' + esc(f.condition) + "</p>" : "") +
+    (f.condition ? '<p class="xs dim">適用條件：' + mathText(f.condition) + "</p>" : "") +
     (f.tip ? '<p class="xs" style="color:var(--accent2)">記憶要點：' + esc(f.tip) + "</p>" : "") + "</div>";
 }
 function formulaSheetHTML(kpId) {
@@ -1069,7 +1069,7 @@ VIEWS.formulas = function () {
         (!f.flipped
           ? '<span class="font-display bold" style="font-size:1.25rem">' + esc(cur.name) + '</span><span class="small dim mt2">' + esc(chName(ckp.chapter)) + " · " + esc(ckp.name) + '</span><span class="small mt6" style="color:var(--accent)">點一下翻卡看公式</span>'
           : '<span class="formula-big">' + mathText("$" + cur.latex + "$") + "</span>" +
-            (cur.condition ? '<span class="small dim mt3">適用條件：' + esc(cur.condition) + "</span>" : "") +
+            (cur.condition ? '<span class="small dim mt3">適用條件：' + mathText(cur.condition) + "</span>" : "") +
             (cur.tip ? '<span class="small mt1" style="color:var(--accent2)">記憶要點：' + esc(cur.tip) + "</span>" : "")) +
         '</button><div class="flex mt3" style="justify-content:center">' +
         '<button type="button" class="btn btn-outline" data-fo-prev>上一張</button>' +
@@ -1152,7 +1152,7 @@ VIEWS.formulaPrint = function () {
         return '<div class="flex" style="align-items:baseline;flex-wrap:wrap;column-gap:.75rem"><span class="small bold">' + esc(f.name) + "</span>" +
           (f.kind === "exam" ? chip("考場參考", "teal") : "") +
           '<span class="formula-big" style="text-align:left;padding:0"><span class="mtext">' + mathText("$" + f.latex + "$") + "</span></span>" +
-          (f.condition ? '<span class="xs muted">（' + esc(f.condition) + "）</span>" : "") + "</div>";
+          (f.condition ? '<span class="xs muted">（' + mathText(f.condition) + "）</span>" : "") + "</div>";
       }).join("") + "</div></section>";
   });
   return h + "</div>";

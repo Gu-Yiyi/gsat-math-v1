@@ -490,25 +490,137 @@ var TABS = [
   { name: "複習", route: { name: "review" }, match: ["review", "wrongPrint"] },
   { name: "工具", route: { name: "tools" }, match: ["tools"] },
 ];
-var stack = [{ route: { name: "home" }, scrollY: 0 }];
+/* Hash routing (synced with the fullstack edition): every page has a
+   shareable hash (the 116 GSAT hub deep-links to #/home, #/practice,
+   #/mock, #/formulas, #/review). A running mock keeps the #/mock hash —
+   its paper/timer state is not in the URL, so reloading mid-mock lands
+   on the mock home instead of silently restarting the timer. */
+function hashForRoute(route) {
+  switch (route.name) {
+    case "home": return "#/home";
+    case "practice": return "#/practice";
+    case "question": return "#/question/" + encodeURIComponent(route.id);
+    case "chapters": return "#/chapters";
+    case "chapter": return "#/chapter/" + encodeURIComponent(route.id);
+    case "kp": return "#/kp/" + encodeURIComponent(route.id);
+    case "formulas": return "#/formulas";
+    case "formulaPrint": return "#/formulas/print";
+    case "mock":
+    case "mockRun": return "#/mock";
+    case "mockReport": return "#/mock/report/" + route.resultId;
+    case "tools": return "#/tools";
+    case "review": return "#/review";
+    case "wrongPrint": return route.withSolutions ? "#/review/wrong-print/solutions" : "#/review/wrong-print";
+    case "strategy": return "#/strategy";
+    case "lab": return "#/lab";
+    case "compare": return "#/compare";
+    case "search": return "#/search";
+    default: return "#/home";
+  }
+}
+function routeFromHash(hash) {
+  var parts = String(hash || "").replace(/^#\/?/, "").split("/").filter(function (p) { return p !== ""; })
+    .map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
+  var head = parts[0], arg = parts[1], extra = parts[2];
+  switch (head) {
+    case "practice": return { name: "practice" };
+    case "question": return arg ? { name: "question", id: arg } : { name: "practice" };
+    case "chapters": return { name: "chapters" };
+    case "chapter": return arg ? { name: "chapter", id: arg } : { name: "chapters" };
+    case "kp": return arg ? { name: "kp", id: arg } : { name: "chapters" };
+    case "formulas": return arg === "print" ? { name: "formulaPrint" } : { name: "formulas" };
+    case "mock":
+      if (arg === "report" && extra !== undefined && /^\d+$/.test(extra)) return { name: "mockReport", resultId: Number(extra) };
+      return { name: "mock" };
+    case "tools": return { name: "tools" };
+    case "review":
+      if (arg === "wrong-print") return { name: "wrongPrint", withSolutions: extra === "solutions" };
+      return { name: "review" };
+    case "strategy": return { name: "strategy" };
+    case "lab": return { name: "lab" };
+    case "compare": return { name: "compare" };
+    case "search": return { name: "search" };
+    case "home":
+    default: return { name: "home" };
+  }
+}
+/* Navigation entries mirror the browser history: `stack` holds every
+   visited page with its saved scroll position and `cursor` points at the
+   current one, so browser back/forward can move the cursor either way
+   and restore that page's scroll position. Cold start reads the hash,
+   so a deep link (#/practice, #/mock, …) lands on its page. */
+var stack = [{ route: routeFromHash(window.location.hash), scrollY: 0 }];
+var cursor = 0;
 var practiceFilters = { keyword: "" };
 var expandStores = {}; // scope -> {qid: bool}
 function expStore(scope) { return expandStores[scope] || (expandStores[scope] = {}); }
 var wrongbookOpen = false;
-function currentRoute() { return stack[stack.length - 1].route; }
+function currentRoute() { return stack[cursor].route; }
+function sameRoute(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function go(route) {
-  var top = stack[stack.length - 1];
+  /* Selecting the page you are already on (e.g. tapping the current tab)
+     is an in-page selection, not a navigation: keep the scroll position
+     and don't grow the stack with a duplicate entry. */
+  var top = stack[cursor];
+  if (top && sameRoute(top.route, route)) return;
   if (top) top.scrollY = window.scrollY;
+  /* Pushing truncates any forward entries, exactly like browser history. */
+  stack = stack.slice(0, cursor + 1);
   stack.push({ route: route, scrollY: 0 });
+  cursor = stack.length - 1;
+  window.history.pushState({ navIndex: cursor }, "", hashForRoute(route));
   render(true);
 }
 function replace(route) {
-  stack[stack.length - 1] = { route: route, scrollY: 0 };
+  var top = stack[cursor];
+  if (top && sameRoute(top.route, route)) return;
+  stack[cursor] = { route: route, scrollY: 0 };
+  window.history.replaceState({ navIndex: cursor }, "", hashForRoute(route));
   render(true);
 }
+/* The in-app back button drives real history; the popstate handler below
+   moves the cursor and render("back") restores the saved position. */
 function back() {
-  if (stack.length > 1) { stack.pop(); render("back"); }
+  if (cursor > 0) window.history.back();
 }
+/* Reconcile with the browser after back/forward or a manual hash edit.
+   popstate and hashchange both fire for one traversal; the cursor is
+   moved synchronously, so the second handler sees it already in place. */
+function syncFromHistory() {
+  var state = window.history.state;
+  var stateIndex = state && typeof state.navIndex === "number" ? state.navIndex : null;
+  if (stateIndex !== null && stack[stateIndex]) {
+    /* An entry we tagged: trust its index (a running mock shares the
+       #/mock hash, so the hash alone cannot identify the page). */
+    if (stateIndex !== cursor) {
+      var leaving = stack[cursor];
+      if (leaving) leaving.scrollY = window.scrollY;
+      cursor = stateIndex;
+      render("back");
+    }
+    return;
+  }
+  /* Untagged entry: the hash was edited or pasted while the page was open. */
+  var route = routeFromHash(window.location.hash);
+  var top = stack[cursor];
+  if (top && sameRoute(top.route, route)) {
+    window.history.replaceState({ navIndex: cursor }, "", hashForRoute(route));
+    return;
+  }
+  if (top) top.scrollY = window.scrollY;
+  stack = stack.slice(0, cursor + 1);
+  stack.push({ route: route, scrollY: 0 });
+  cursor = stack.length - 1;
+  window.history.replaceState({ navIndex: cursor }, "", hashForRoute(route));
+  render(true);
+}
+/* Tag the initial entry and canonicalize its hash (empty or unknown
+   hashes become #/home; a valid deep link is kept as-is). The shell
+   owns scroll positions; stop the browser from also restoring them. */
+if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+window.history.replaceState({ navIndex: cursor }, "", hashForRoute(currentRoute()));
+window.addEventListener("popstate", syncFromHistory);
+window.addEventListener("hashchange", syncFromHistory);
 /* scroll preservation: in-page updates keep position (anchored to the operated
    control when possible); only navigation to a new page/tab goes to the top,
    and back restores the position the page was left at. */
@@ -539,7 +651,7 @@ document.addEventListener("pointerdown", function (e) {
   if (a) lastAnchor = a;
 }, true);
 window.addEventListener("scroll", function () {
-  var top = stack[stack.length - 1];
+  var top = stack[cursor];
   if (top) top.scrollY = window.scrollY;
 }, { passive: true });
 function maxScrollY() {
@@ -548,7 +660,7 @@ function maxScrollY() {
 function restoreScroll(mode, keepY, anchor) {
   var target;
   if (mode === true) target = 0;
-  else if (mode === "back") target = stack[stack.length - 1].scrollY || 0;
+  else if (mode === "back") target = stack[cursor].scrollY || 0;
   else {
     target = keepY;
     if (anchor) {
@@ -560,7 +672,7 @@ function restoreScroll(mode, keepY, anchor) {
   }
   target = Math.max(0, Math.min(target, maxScrollY()));
   if (Math.abs(window.scrollY - target) > 0.5) window.scrollTo(0, target);
-  var top = stack[stack.length - 1];
+  var top = stack[cursor];
   if (top) top.scrollY = target;
 }
 function render(mode) {
@@ -569,7 +681,7 @@ function render(mode) {
   var anchor = mode === false ? (captureAnchor(document.activeElement) || (lastAnchor && Date.now() - lastAnchor.time < 2000 ? lastAnchor : null)) : null;
   stopMockTimer();
   document.getElementById("pagetitle").textContent = TITLES[route.name] || "";
-  document.getElementById("backslot").innerHTML = stack.length > 1
+  document.getElementById("backslot").innerHTML = cursor > 0
     ? '<button type="button" class="btn btn-outline" id="backbtn" style="padding:.375rem .75rem">‹ 返回</button>' : "";
   var bb = document.getElementById("backbtn");
   if (bb) bb.addEventListener("click", back);
